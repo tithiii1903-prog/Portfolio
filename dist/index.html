@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Creative Developer — Cinematic Portfolio</title>
+    <meta
+      name="description"
+      content="A scroll-driven cinematic portfolio blending analog cinema nostalgia with modern web craft."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" crossorigin src="/assets/index-eoKQoQqN.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-BwmWpXRO.css">
+  </head>
+  <body class="bg-[#F6F1E8] text-[#1E1915] antialiased selection:bg-[#9E7835]/20 selection:text-[#1E1915]">
+    <!-- Preloader -->
+    <div id="preloader" class="preloader" aria-hidden="false">
+      <div class="preloader-inner">
+        <svg class="preloader-reel" viewBox="0 0 64 64" width="44" height="44" fill="none">
+          <circle cx="32" cy="32" r="28" stroke="#C9A45C" stroke-width="1.25" stroke-opacity="0.55" />
+          <circle cx="32" cy="32" r="6" stroke="#C9A45C" stroke-width="1.25" />
+          <circle cx="32" cy="14" r="4.5" stroke="#C9A45C" stroke-width="1" stroke-opacity="0.7" />
+          <circle cx="32" cy="50" r="4.5" stroke="#C9A45C" stroke-width="1" stroke-opacity="0.7" />
+          <circle cx="14" cy="32" r="4.5" stroke="#C9A45C" stroke-width="1" stroke-opacity="0.7" />
+          <circle cx="50" cy="32" r="4.5" stroke="#C9A45C" stroke-width="1" stroke-opacity="0.7" />
+        </svg>
+        <div class="preloader-bar-track">
+          <div id="preloader-bar" class="preloader-bar-fill"></div>
+        </div>
+        <span class="preloader-label">Loading 35mm Reel</span>
+      </div>
+    </div>
+
+    <!-- Global SVG Filters (Film Grain + Screen Ripple) -->
+    <svg class="sr-only" aria-hidden="true" width="0" height="0">
+      <defs>
+        <filter id="film-grain-filter" x="0%" y="0%" width="100%" height="100%">
+          <feTurbulence
+            id="film-grain-turbulence"
+            type="fractalNoise"
+            baseFrequency="0.78"
+            numOctaves="3"
+            seed="1"
+            stitchTiles="stitch"
+          />
+          <feColorMatrix type="saturate" values="0" />
+        </filter>
+        <filter id="screen-ripple-filter" x="-10%" y="-10%" width="120%" height="120%">
+          <feTurbulence
+            id="screen-ripple-turb"
+            type="turbulence"
+            baseFrequency="0.015 0.04"
+            numOctaves="2"
+            seed="4"
+            result="noise"
+          />
+          <feDisplacementMap
+            id="screen-ripple-disp"
+            in="SourceGraphic"
+            in2="noise"
+            scale="0"
+            xChannelSelector="R"
+            yChannelSelector="G"
+          />
+        </filter>
+      </defs>
+    </svg>
+
+    <!-- Fixed Atmosphere Overlays -->
+    <div id="film-grain-overlay" class="film-grain-overlay" aria-hidden="true"></div>
+    <canvas id="dust-canvas" class="dust-canvas" aria-hidden="true"></canvas>
+
+    <!-- Letterbox Bars -->
+    <div id="letterbox-top" class="letterbox-bar letterbox-top" aria-hidden="true"></div>
+    <div id="letterbox-bottom" class="letterbox-bar letterbox-bottom" aria-hidden="true"></div>
+
+    <!-- Sound Toggle (Muted by default) -->
+    <button
+      id="sound-toggle"
+      class="sound-toggle interactive"
+      type="button"
+      aria-label="Toggle ambient cinema audio"
+      aria-pressed="false"
+    >
+      <span class="sound-bars" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+      </span>
+      <span class="sound-label">Sound Off</span>
+    </button>
+
+    <!-- Custom Cursor -->
+    <div id="cursor-root" class="cursor-root" aria-hidden="true">
+      <canvas id="cursor-trail-canvas" class="cursor-trail-canvas"></canvas>
+      <div id="cursor-halo" class="cursor-halo"></div>
+      <div id="cursor-dot" class="cursor-dot"></div>
+    </div>
+
+    <!-- Main Scroll Container -->
+    <main id="app-main" class="relative overflow-x-clip">
+      <!-- SCENE 1: Avatar Hero -->
+      <section id="scene-1" class="scene scene-hero" aria-label="Hero Introduction">
+        <div class="scene-vignette"></div>
+        <div class="scene-haze haze-warm"></div>
+        <div class="hero-stage" data-parallax="1">
+          <div class="hero-ambient-glow" aria-hidden="true"></div>
+          <div class="hero-cool-glow" aria-hidden="true"></div>
+          <div class="hero-avatar-wrap" id="hero-avatar-wrap">
+            <canvas
+              id="hero-sprite-canvas"
+              class="hero-sprite-canvas"
+              width="496"
+              height="558"
+              aria-label="Interactive animated developer avatar"
+            ></canvas>
+            <div class="contact-shadow hero-contact-shadow" aria-hidden="true"></div>
+          </div>
+          <div class="hero-typography">
+            <p class="hero-eyebrow" id="hero-eyebrow"></p>
+            <h1 class="hero-title" id="hero-title"></h1>
+            <p class="hero-subtitle" id="hero-subtitle"></p>
+          </div>
+          <div class="hero-scroll-cue" id="hero-scroll-cue">
+            <span id="hero-scroll-text"></span>
+            <span class="hero-scroll-line"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 2: Projector Screen Reveal -->
+      <section id="scene-2" class="scene scene-projector" aria-label="Selected Work Introduction">
+        <div class="scene-vignette"></div>
+        <div class="scene-haze haze-warm"></div>
+        <div class="projector-stage">
+          <!-- Left: Projector + Spinning Reels -->
+          <div class="projector-rig" id="projector-rig" data-parallax="0.8">
+            <div class="projector-body-wrap">
+              <img
+                src="/assets/projector.webp"
+                alt="Vintage 35mm film projector"
+                class="projector-body"
+                loading="lazy"
+              />
+              <!-- Rear Reel (spinning circular reel) -->
+              <div class="projector-reel-slot reel-rear" aria-hidden="true">
+                <img
+                  src="/assets/projector-reel-rear.webp"
+                  alt=""
+                  class="projector-reel-img"
+                  id="projector-reel-rear"
+                />
+              </div>
+              <!-- Front Reel -->
+              <div class="projector-reel-slot reel-front" aria-hidden="true">
+                <img
+                  src="/assets/projector-reel-front.webp"
+                  alt=""
+                  class="projector-reel-img"
+                  id="projector-reel-front"
+                />
+              </div>
+              <div class="contact-shadow projector-contact-shadow" aria-hidden="true"></div>
+            </div>
+          </div>
+
+          <!-- Volumetric Projection Beam -->
+          <div class="projection-beam" id="projection-beam" aria-hidden="true"></div>
+
+          <!-- Right: Ivory Matte Projection Screen -->
+          <div class="projection-screen-wrap" id="projection-screen-wrap">
+            <div class="projection-screen" id="projection-screen">
+              <div class="projection-screen-grain" aria-hidden="true"></div>
+              <div class="projection-screen-content">
+                <h2 class="screen-title" id="projector-title">Selected Work</h2>
+                <div class="screen-gold-rule" aria-hidden="true"></div>
+                <p class="screen-years" id="projector-years"></p>
+                <p class="screen-intro" id="projector-intro"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 3: Skills Film Reel -->
+      <section id="scene-3" class="scene scene-filmstrip" aria-label="Technical Skills">
+        <div class="scene-vignette"></div>
+        <div class="scene-haze haze-warm"></div>
+        <div class="film-light-streaks" aria-hidden="true"></div>
+
+        <div class="filmstrip-stage">
+          <header class="filmstrip-header">
+            <span class="section-kicker">Reel II · Craft &amp; Stack</span>
+            <h2 class="section-heading">Instruments of the Frame</h2>
+          </header>
+
+          <div class="filmstrip-perspective-wrap" id="filmstrip-perspective-wrap">
+            <div class="filmstrip-track" id="filmstrip-track">
+              <!-- Populated dynamically with duplicated seamless 35mm skill frames -->
+            </div>
+            <div class="filmstrip-specular" aria-hidden="true"></div>
+            <div class="contact-shadow filmstrip-shadow" aria-hidden="true"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 4: Cassette + Postcard Projects -->
+      <section id="scene-4" class="scene scene-projects" aria-label="Featured Projects">
+        <div class="scene-vignette"></div>
+        <div class="scene-haze haze-warm"></div>
+
+        <div class="projects-stage">
+          <!-- Left: Smoked-Plastic Cassette + Spinning Hubs -->
+          <div class="cassette-rig" id="cassette-rig" data-parallax="0.7">
+            <div class="cassette-body-wrap">
+              <img
+                src="/assets/cassette.webp"
+                alt="Transparent smoked-plastic 90-minute audio cassette"
+                class="cassette-body"
+                loading="lazy"
+              />
+              <div class="cassette-hub-slot hub-left" aria-hidden="true">
+                <img src="/assets/cassette-hub.webp" alt="" class="cassette-hub-img" id="cassette-hub-left" />
+              </div>
+              <div class="cassette-hub-slot hub-right" aria-hidden="true">
+                <img src="/assets/cassette-hub.webp" alt="" class="cassette-hub-img" id="cassette-hub-right" />
+              </div>
+              <div class="cassette-glass-sheen" aria-hidden="true"></div>
+              <div class="contact-shadow cassette-contact-shadow" aria-hidden="true"></div>
+            </div>
+          </div>
+
+          <!-- Magnetic Tape SVG Ribbons -->
+          <svg
+            class="magnetic-tape-svg"
+            id="magnetic-tape-svg"
+            viewBox="0 0 1440 900"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <defs>
+              <filter id="tape-shadow" x="-10%" y="-10%" width="120%" height="120%">
+                <feDropShadow dx="0" dy="10" stdDeviation="6" flood-color="#000000" flood-opacity="0.65" />
+              </filter>
+            </defs>
+            <g filter="url(#tape-shadow)">
+              <path id="tape-path-1" class="tape-ribbon" d="" />
+              <path id="tape-path-1-hi" class="tape-highlight" d="" />
+              <path id="tape-path-2" class="tape-ribbon" d="" />
+              <path id="tape-path-2-hi" class="tape-highlight" d="" />
+            </g>
+          </svg>
+
+          <!-- Right: Stacked Postcard Deck -->
+          <div class="postcard-deck-wrap" id="postcard-deck-wrap">
+            <div class="postcard-deck-counter" id="postcard-counter">01 / 03</div>
+            <div class="postcard-deck" id="postcard-deck">
+              <!-- Populated dynamically from content.ts -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 5: Vinyl Certificate -->
+      <section id="scene-5" class="scene scene-vinyl" aria-label="Certification">
+        <div class="scene-vignette"></div>
+        <div class="scene-haze haze-warm"></div>
+
+        <div class="vinyl-stage">
+          <div class="vinyl-spotlight" aria-hidden="true"></div>
+
+          <div class="vinyl-turntable" id="vinyl-turntable" data-parallax="0.6">
+            <div class="vinyl-orbit-wrap" id="vinyl-orbit-wrap">
+              <div class="vinyl-disc-wrap interactive" id="vinyl-disc-wrap" tabindex="0" role="button" aria-label="Inspect full certificate">
+                <img
+                  src="/assets/vinyl.webp"
+                  alt="Glossy black 33⅓ RPM vinyl record"
+                  class="vinyl-disc-img"
+                  id="vinyl-disc-img"
+                  loading="lazy"
+                />
+                <!-- Center Certificate Label -->
+                <div class="vinyl-label-circle" id="vinyl-label-circle">
+                  <!-- Populated with certificate.png or labelled placeholder -->
+                  <div class="vinyl-label-foil" aria-hidden="true"></div>
+                </div>
+              </div>
+              <!-- Fixed Specular Sheen (does not rotate with disc) -->
+              <div class="vinyl-specular-sheen" aria-hidden="true"></div>
+              <div class="contact-shadow vinyl-contact-shadow" aria-hidden="true"></div>
+            </div>
+
+            <!-- Tonearm -->
+            <div class="tonearm-wrap" id="tonearm-wrap" aria-hidden="true">
+              <img src="/assets/tonearm.webp" alt="" class="tonearm-img" loading="lazy" />
+            </div>
+          </div>
+
+          <div class="vinyl-caption">
+            <p class="vinyl-caption-text" id="vinyl-caption-text"></p>
+            <p class="vinyl-hint">Hover or click disc to inspect certificate</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Certificate Lightbox -->
+      <div id="certificate-lightbox" class="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Certificate Preview">
+        <div class="lightbox-backdrop" id="lightbox-backdrop"></div>
+        <div class="lightbox-panel">
+          <button id="lightbox-close" class="lightbox-close interactive" type="button" aria-label="Close certificate preview">
+            ✕
+          </button>
+          <div id="lightbox-body" class="lightbox-body"></div>
+        </div>
+      </div>
+
+      <!-- SCENE 6: Tablet Feedback Note -->
+      <section id="scene-6" class="scene scene-tablet" aria-label="Leave a Handwritten Note">
+        <div class="scene-vignette"></div>
+
+        <div class="tablet-stage">
+          <div class="tablet-plate-wrap" id="tablet-plate-wrap">
+            <img
+              src="/assets/tablet-desk.webp"
+              alt="Rose-gold tablet on a warm oak desk with golden bokeh lights"
+              class="tablet-plate-img"
+              loading="lazy"
+            />
+            <!-- Bokeh shimmer circles -->
+            <div class="bokeh-shimmer-layer" aria-hidden="true">
+              <span class="bokeh-dot b1"></span>
+              <span class="bokeh-dot b2"></span>
+              <span class="bokeh-dot b3"></span>
+              <span class="bokeh-dot b4"></span>
+            </div>
+
+            <!-- Perspective-matched Tablet Screen Overlay -->
+            <div class="tablet-screen-overlay" id="tablet-screen-overlay">
+              <div class="tablet-screen-inner">
+                <div class="tablet-screen-header">
+                  <span class="tablet-kicker">Guestbook · Ink &amp; Glass</span>
+                  <span class="tablet-status" id="tablet-status"></span>
+                </div>
+
+                <div class="tablet-canvas-wrap">
+                  <!-- Auto-demo SVG handwriting -->
+                  <svg
+                    id="demo-handwriting-svg"
+                    class="demo-handwriting-svg"
+                    viewBox="0 0 360 120"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      id="demo-handwriting-path"
+                      d="M 28 72 C 32 45, 42 28, 46 28 C 48 28, 36 68, 34 78 C 44 76, 56 72, 64 68 M 72 64 C 68 64, 65 74, 72 76 C 78 78, 84 68, 78 64 C 74 62, 72 64, 72 64 M 88 64 L 94 76 L 104 62 M 112 70 C 122 68, 126 62, 118 62 C 110 62, 110 76, 122 76 C 128 76, 134 72, 138 68 M 148 52 C 148 64, 146 76, 146 78 M 148 64 C 140 62, 136 74, 144 76 M 168 62 L 174 75 L 184 60 C 182 78, 174 94, 164 96 C 160 96, 166 82, 180 74 M 192 66 C 186 66, 186 76, 194 76 C 200 76, 202 66, 194 66 M 208 64 L 210 76 C 214 68, 220 64, 222 76 M 230 64 L 232 76 C 236 66, 242 64, 246 66 M 262 64 L 268 76 L 274 64 L 280 76 L 288 62 M 296 66 C 290 66, 290 76, 298 76 C 304 76, 306 66, 298 66 M 312 64 L 314 76 C 318 66, 324 64, 328 66 M 334 38 L 334 76 M 334 68 L 346 60 M 338 66 L 348 76 M 356 32 L 355 62 M 355 74 L 355 76"
+                      stroke="#F4EDE1"
+                      stroke-width="2.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+
+                  <!-- Paper plane SVG shown on send -->
+                  <svg id="sent-plane-svg" class="sent-plane-svg" viewBox="0 0 120 80" fill="none" aria-hidden="true">
+                    <path
+                      d="M 10 42 L 106 14 L 58 68 L 48 46 Z M 48 46 L 106 14"
+                      stroke="#E6C989"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+
+                  <!-- Interactive Drawing Canvas -->
+                  <canvas id="tablet-draw-canvas" class="tablet-draw-canvas"></canvas>
+                </div>
+
+                <div class="tablet-controls">
+                  <input
+                    id="tablet-name-input"
+                    class="tablet-name-input"
+                    type="text"
+                    maxlength="48"
+                    placeholder="Your name (optional)"
+                    aria-label="Your name (optional)"
+                  />
+                  <div class="tablet-btn-row">
+                    <button id="tablet-clear-btn" class="tablet-btn tablet-btn-ghost interactive" type="button">
+                      Clear
+                    </button>
+                    <button id="tablet-send-btn" class="tablet-btn tablet-btn-gold interactive" type="button">
+                      Send Note
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Animated White Stylus Layer -->
+            <img
+              src="/assets/pencil.webp"
+              alt=""
+              id="tablet-pencil"
+              class="tablet-pencil"
+              aria-hidden="true"
+            />
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 7: Footer -->
+      <footer id="scene-7" class="scene-footer" aria-label="Footer and Contact">
+        <div class="scene-vignette"></div>
+        <div class="scene-haze haze-warm"></div>
+        <div class="footer-inner">
+          <p class="footer-signoff" id="footer-signoff"></p>
+          <nav class="footer-links" aria-label="Social links">
+            <a id="link-linkedin" href="#" target="_blank" rel="noopener noreferrer" class="footer-link interactive">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.4">
+                <rect x="3" y="3" width="18" height="18" rx="3" />
+                <path d="M8 11v5M8 8v.01M12 16v-5c0-1.1.9-2 2-2s2 .9 2 2v5" stroke-linecap="round" />
+              </svg>
+              <span>LinkedIn</span>
+            </a>
+            <a id="link-github" href="#" target="_blank" rel="noopener noreferrer" class="footer-link interactive">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.4">
+                <path
+                  d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <span>GitHub</span>
+            </a>
+            <a id="link-email" href="#" class="footer-link interactive">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.4">
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <path d="M3 7l9 6 9-6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>Email</span>
+            </a>
+          </nav>
+          <p class="footer-copy" id="footer-copy"></p>
+        </div>
+        <div class="footer-fade-black" aria-hidden="true"></div>
+      </footer>
+    </main>
+
+  </body>
+</html>
